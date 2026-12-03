@@ -6,6 +6,7 @@
 import { motion } from 'motion/react';
 import { ExternalLink, Trash2, Edit2, User, MousePointer2, BookOpen, Rocket, Gamepad2, Users, BarChart3, Calculator, Folder, FileText, Calendar, ClipboardCheck, Sprout, Wallet, Percent, Star } from 'lucide-react';
 import { AppService } from '../types';
+import { categoryTone } from '../lib/servicePresentation';
 import { handleFirestoreError, OperationType, auth, db } from '../lib/firebase';
 import { doc, updateDoc, increment } from 'firebase/firestore';
 
@@ -52,21 +53,14 @@ export default function AppCard({ service, onEdit, onDelete, viewMode = 'grid' }
   const appearance = iconRules.find(({ match }) => match.test(service.name || ''))
     || iconRules.find(({ match }) => match.test(service.category || ''));
   const fallbackIndex = Array.from(service.id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 5;
-  const tones = [
-    'bg-[#f0f7ff] border-[#dceaff] text-blue-600',
-    'bg-[#f1fbf5] border-[#d8efdf] text-emerald-600',
-    'bg-[#f6f2ff] border-[#e7ddfb] text-violet-600',
-    'bg-[#fffaef] border-[#f5e7ce] text-amber-600',
-    'bg-[#fff3f5] border-[#f5dde4] text-rose-500',
-  ];
   const CardIcon = appearance?.icon || [Folder, Sprout, BookOpen, Calendar, Star][fallbackIndex];
-  const cardTone = tones[appearance?.tone ?? fallbackIndex];
+  const cardTone = categoryTone(service.category);
   const isList = viewMode === 'list';
 
   return (
     <div
       key={service.id}
-      className={`group relative min-w-0 rounded-2xl border p-4 transition-colors duration-200 hover:border-blue-300 focus-within:border-blue-300 dark:bg-neutral-900 dark:border-neutral-800 ${cardTone} ${isList ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' : 'flex h-full flex-col items-center text-center'}`}
+      className={`group relative min-w-0 rounded-2xl border p-4 transition-colors duration-200 hover:border-blue-300 focus-within:border-blue-300 ${cardTone} ${isList ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' : 'flex h-full flex-col items-center text-center'}`}
       id={`service-card-${service.id}`}
     >
       <div aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-white/70 dark:bg-neutral-800 ${isList ? 'h-12 w-12' : 'mb-2 h-12 w-14'}`}>

@@ -60,10 +60,10 @@ export default function AppCard({ service, onEdit, onDelete, viewMode = 'grid' }
   return (
     <div
       key={service.id}
-      className={`group relative min-w-0 rounded-2xl border p-4 transition-colors duration-200 hover:shadow-sm hover:brightness-[0.99] focus-within:ring-2 focus-within:ring-slate-300 ${cardTone} ${isList ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' : 'flex h-full flex-col items-center text-center'}`}
+      className={`group relative min-w-0 rounded-2xl border p-4 transition-colors duration-200 hover:border-blue-300 hover:shadow-sm focus-within:ring-2 focus-within:ring-blue-300 ${cardTone} ${isList ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4' : 'flex h-full flex-col items-center text-center'}`}
       id={`service-card-${service.id}`}
     >
-      <div aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-white/90 dark:bg-neutral-800 ${isList ? 'h-12 w-12' : 'mb-2 h-12 w-14'}`}>
+      <div aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-white/70 dark:bg-neutral-800 ${isList ? 'h-12 w-12' : 'mb-2 h-12 w-14'}`}>
         <CardIcon className="h-8 w-8" strokeWidth={1.7} />
       </div>
       <div className={`min-w-0 flex-1 ${isList ? '' : 'w-full'}`}>
@@ -115,7 +115,7 @@ export default function AppCard({ service, onEdit, onDelete, viewMode = 'grid' }
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleServiceClick}
-        className={`inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-black/5 bg-white/90 px-4 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-800 dark:text-blue-200 ${isList ? 'sm:ml-auto' : 'mt-3 w-full'}`}
+        className={`inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-white bg-white/90 px-4 py-1.5 text-sm font-semibold text-[#214778] transition-colors hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-800 dark:text-blue-200 ${isList ? 'sm:ml-auto' : 'mt-3 w-full'}`}
         id={`visit-link-${service.id}`}
       >
         접속하기

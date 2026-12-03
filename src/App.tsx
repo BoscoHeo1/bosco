@@ -7,6 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Search, LayoutGrid, List, Sparkles, Github, LogIn, LogOut, User as UserIcon, HelpCircle, Inbox, BookOpen, ShieldCheck, ClipboardCheck, Heart, Users } from 'lucide-react';
 import { AppService } from './types';
+import { sortServices, compareCategories, ServiceSort } from './lib/servicePresentation';
 import AppCard from './components/AppCard';
 import AddAppModal from './components/AddAppModal';
 import InquiryForm from './components/InquiryForm';
@@ -34,6 +35,7 @@ export default function App() {
   const [editingService, setEditingService] = useState<AppService | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortOrder, setSortOrder] = useState<ServiceSort>('registered');
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [visitCount, setVisitCount] = useState<number>(0);
@@ -101,18 +103,18 @@ export default function App() {
 
   const categories = useMemo(() => {
     const cats = services.map(s => s.category).filter(Boolean);
-    return Array.from(new Set(cats));
+    return Array.from(new Set(cats)).sort(compareCategories);
   }, [services]);
 
   const filteredServices = useMemo(() => {
-    return services.filter(s => {
+    return sortServices(services.filter(s => {
       const name = (s.name || '').toLowerCase();
       const desc = (s.description || '').toLowerCase();
       const cat = (s.category || '').toLowerCase();
       const query = (searchQuery || '').toLowerCase();
       return name.includes(query) || desc.includes(query) || cat.includes(query);
-    });
-  }, [services, searchQuery]);
+    }), sortOrder);
+  }, [services, searchQuery, sortOrder]);
 
   const handleLogin = async () => {
     try {
@@ -494,7 +496,17 @@ export default function App() {
                     <p className="text-sm font-medium text-slate-600 dark:text-neutral-400">
                       검색 결과 <span className="font-semibold text-[#172b4d] dark:text-white">{filteredServices.length}</span>개
                     </p>
-                    <div className="inline-flex shrink-0 gap-1 rounded-xl border border-blue-100 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-neutral-300">
+                        정렬
+                        <select aria-label="앱 정렬" value={sortOrder} onChange={event => setSortOrder(event.target.value as ServiceSort)} className="min-h-10 rounded-xl border border-blue-100 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+                          <option value="name">이름순 (가나다)</option>
+                          <option value="category">카테고리순</option>
+                          <option value="registered">등록일순 (최신 먼저)</option>
+                          <option value="usage">사용량순 (접속 횟수)</option>
+                        </select>
+                      </label>
+                      <div className="inline-flex shrink-0 gap-1 rounded-xl border border-blue-100 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900">
                     <button
                       onClick={() => setViewMode('grid')}
                       className={`flex h-8 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
@@ -514,7 +526,9 @@ export default function App() {
                       <List className="w-4 h-4" />
                     </button>
                     </div>
+                    </div>
                   </div>
+                  <p className="text-xs text-slate-500 dark:text-neutral-400">{sortOrder === 'usage' ? '포털에서 접속하기를 누른 누적 횟수 순입니다. 앱 안의 이용 시간은 포함하지 않습니다.' : sortOrder === 'category' ? '학교 행정 → 학급운영 → 수업&놀이 순으로 묶고, 각 카테고리 안에서는 이름순으로 표시합니다.' : sortOrder === 'registered' ? '최근 포털에 등록한 앱부터 표시합니다.' : '앱 이름을 가나다순으로 표시합니다.'}</p>
                   {filteredServices.length > 0 ? (
                     <div
                       className={

@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Search, LayoutGrid, List, Sparkles, Github, LogIn, LogOut, User as UserIcon, HelpCircle, Inbox, BookOpen, ShieldCheck, ClipboardCheck, Heart, Users } from 'lucide-react';
 import { AppService } from './types';
-import { sortServices, compareCategories, ServiceSort } from './lib/servicePresentation';
+import { sortServices, compareCategories, ServiceSort, SortDirection } from './lib/servicePresentation';
 import AppCard from './components/AppCard';
 import AddAppModal from './components/AddAppModal';
 import InquiryForm from './components/InquiryForm';
@@ -36,6 +36,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortOrder, setSortOrder] = useState<ServiceSort>('registered');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [visitCount, setVisitCount] = useState<number>(0);
@@ -113,8 +114,8 @@ export default function App() {
       const cat = (s.category || '').toLowerCase();
       const query = (searchQuery || '').toLowerCase();
       return name.includes(query) || desc.includes(query) || cat.includes(query);
-    }), sortOrder);
-  }, [services, searchQuery, sortOrder]);
+    }), sortOrder, sortDirection);
+  }, [services, searchQuery, sortOrder, sortDirection]);
 
   const handleLogin = async () => {
     try {
@@ -499,11 +500,18 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-3">
                       <label className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-neutral-300">
                         정렬
-                        <select aria-label="앱 정렬" value={sortOrder} onChange={event => setSortOrder(event.target.value as ServiceSort)} className="min-h-10 rounded-xl border border-blue-100 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
-                          <option value="name">이름순 (가나다)</option>
+                        <select aria-label="앱 정렬" value={sortOrder} onChange={event => { const order = event.target.value as ServiceSort; setSortOrder(order); setSortDirection(order === 'registered' || order === 'usage' ? 'desc' : 'asc'); }} className="min-h-10 rounded-xl border border-blue-100 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+                          <option value="name">이름순</option>
                           <option value="category">카테고리순</option>
-                          <option value="registered">등록일순 (최신 먼저)</option>
-                          <option value="usage">사용량순 (접속 횟수)</option>
+                          <option value="registered">등록일순</option>
+                          <option value="usage">사용량순</option>
+                        </select>
+                      </label>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-neutral-300">
+                        방향
+                        <select aria-label="정렬 방향" value={sortDirection} onChange={event => setSortDirection(event.target.value as SortDirection)} className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+                          <option value="asc">오름차순</option>
+                          <option value="desc">내림차순</option>
                         </select>
                       </label>
                       <div className="inline-flex shrink-0 gap-1 rounded-xl border border-blue-100 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900">
@@ -528,7 +536,7 @@ export default function App() {
                     </div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-neutral-400">{sortOrder === 'usage' ? '포털에서 접속하기를 누른 누적 횟수 순입니다. 앱 안의 이용 시간은 포함하지 않습니다.' : sortOrder === 'category' ? '학교 행정 → 학급운영 → 수업&놀이 순으로 묶고, 각 카테고리 안에서는 이름순으로 표시합니다.' : sortOrder === 'registered' ? '최근 포털에 등록한 앱부터 표시합니다.' : '앱 이름을 가나다순으로 표시합니다.'}</p>
+                  <p className="text-xs text-slate-500 dark:text-neutral-400">{sortOrder === 'usage' ? '포털에서 접속하기를 누른 누적 횟수 순입니다. 앱 안의 이용 시간은 포함하지 않습니다.' : sortOrder === 'category' ? (sortDirection === 'asc' ? '학교 행정 → 학급운영 → 수업&놀이 순으로 묶고, 각 분류 안에서는 이름순으로 표시합니다.' : '수업&놀이 → 학급운영 → 학교 행정 순으로 묶고, 각 분류 안에서는 이름순으로 표시합니다.') : sortOrder === 'registered' ? (sortDirection === 'desc' ? '최근 포털에 등록한 앱부터 표시합니다.' : '포털에 먼저 등록한 앱부터 표시합니다.') : (sortDirection === 'asc' ? '앱 이름을 가나다순으로 표시합니다.' : '앱 이름을 가나다 역순으로 표시합니다.')}</p>
                   {filteredServices.length > 0 ? (
                     <div
                       className={
